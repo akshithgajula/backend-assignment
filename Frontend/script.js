@@ -1,5 +1,4 @@
-const API = "http://localhost:5000/api";
-
+const API = "https://backend-assignment.onrender.com/api";
 // REGISTER
 async function register() {
   await fetch(API + "/auth/register", {
