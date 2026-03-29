@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+</head>
+<body>
+
+<h2>Tasks</h2>
+
+<input id="taskInput" placeholder="New Task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+const API = "http://localhost:5000/api";
+const token = localStorage.getItem("token");
+
+// LOAD TASKS
+async function loadTasks() {
+  const res = await fetch(API + "/tasks", {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  const tasks = await res.json();
+
+  taskList.innerHTML = "";
+  tasks.forEach(t => {
+    taskList.innerHTML += `
+      <li>
+        ${t.title}
+        <button onclick="deleteTask(${t.id})">Delete</button>
+      </li>`;
+  });
+}
+
+// ADD TASK
+async function addTask() {
+  await fetch(API + "/tasks", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ title: taskInput.value })
+  });
+
+  loadTasks();
+}
+
+// DELETE TASK
+async function deleteTask(id) {
+  await fetch(API + "/tasks/" + id, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  loadTasks();
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
